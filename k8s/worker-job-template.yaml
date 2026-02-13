@@ -1,0 +1,47 @@
+# Reference manifest — the Go API builds this Job spec in code (api/k8s.go)
+# This file is for documentation only
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: jobs-worker-
+  labels:
+    app: jobs-worker
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      runtimeClassName: nvidia
+      nodeSelector:
+        nvidia.com/gpu: "true"
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: worker
+        image: ghcr.io/ramganesh04/jobs-worker:0.1
+        env:
+        - name: MONGO_URI
+          value: "mongodb://jobs-mongo:27017"
+        - name: MAX_CONCURRENT
+          value: "2"
+        - name: POLL_SECONDS
+          value: "5"
+        - name: IDLE_EXIT_SECONDS
+          value: "60"
+        - name: TRAIN_SCRIPT
+          value: "/app/src/train.py"
+        - name: DATASET_PATH
+          value: "/app/data"
+        resources:
+          limits:
+            nvidia.com/gpu: "1"
+            cpu: "2"
+            memory: "2Gi"
+          requests:
+            nvidia.com/gpu: "1"
+            cpu: "2"
+            memory: "2Gi"
+

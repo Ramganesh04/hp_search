@@ -15,10 +15,10 @@ spec:
       labels:
         app: jobs-api
     spec:
+      serviceAccountName: jobs-api
       containers:
       - name: jobs-api
-        image: jobs-api:0.2 
-        imagePullPolicy: Never
+        image: ghcr.io/ramganesh04/jobs-api:0.2
         ports:
         - containerPort: 8000
         env:
